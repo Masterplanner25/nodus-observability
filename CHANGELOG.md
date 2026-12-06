@@ -24,11 +24,13 @@ Initial release.
   `get_current_execution_context` / `set_current_execution_context` /
   `reset_current_execution_context`.
 
-- **`configure_logging(env, service, level, json_logs)`** — sets up the root
-  logger with JSON formatting (via `pythonjsonlogger`) when `json_logs=True`.
+- **`configure_logging(*, env, log_level, json_logs, force, get_trace_id_fn,
+  get_request_fn, get_context_fn)`** — sets up the root logger with JSON
+  formatting (via `pythonjsonlogger`) when `json_logs=True`; `json_logs=None`
+  picks JSON from `LOG_FORMAT` or for production/staging `env`.
   Falls back to plain text when `python-json-logger` is not installed.
-  Correlation fields (`trace_id`, `user_id`, `env`) injected from ContextVars.
-  Requires `[logging]` extra for JSON output.
+  Correlation fields (`trace_id`, `user_id`, `env`) come from the
+  `get_*_fn` callables passed in. Requires `[logging]` extra for JSON output.
 
 - **`init_otel(service_name)`** — bootstraps `TracerProvider` with OTLP gRPC
   exporter. Reads `OTEL_EXPORTER_OTLP_ENDPOINT` from environment. No-op when
@@ -51,4 +53,7 @@ Initial release.
   pure stdlib. JSON logging requires `[logging]`, OTel requires `[otel]`,
   Prometheus requires `[metrics]`.
 
-[0.1.0]: https://github.com/Masterplanner25/nodus-observability/releases/tag/v0.1.0
+No git tags or GitHub releases exist for this package; each version links to
+its PyPI release.
+
+[0.1.0]: https://pypi.org/project/nodus-observability/0.1.0/

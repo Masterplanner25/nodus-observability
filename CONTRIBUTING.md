@@ -19,8 +19,10 @@ pytest tests/ -q
 ## Code style
 
 - Python 3.11+
-- All four subsystems (context, logging, otel, metrics) must degrade
-  gracefully when their optional dep is absent — use `try/except ImportError`
+- Optional deps are imported under `try/except ImportError`. Context, logging
+  and otel degrade gracefully when theirs is absent; `create_registry()`
+  raises `ImportError` without `prometheus-client`, deliberately (a caller
+  that asked for metrics must not silently get none)
 - `create_registry()` must never use the global Prometheus registry
 - ContextVars must be async-safe and reset-safe (always return a token for reset)
 
