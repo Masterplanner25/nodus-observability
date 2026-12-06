@@ -52,15 +52,14 @@ clean today and there is no ruff config here, so it is not a gate.
   than doing nothing (nodus-sdk#10, where a swallowed `create_registry()` error left
   `prometheus=True` with no registry). Keep `create_registry()` raising.
 - `_NoopSpan` and `_NoopTracer` are in `__all__` despite the underscore.
-- The 0.1.0 CHANGELOG entry gives `configure_logging(env, service, level, json_logs)`;
-  the real signature in `nodus_observability/logging.py` is keyword-only `env`,
-  `log_level`, `json_logs`, `force`, `get_trace_id_fn`. Trust the code.
+- `configure_logging` is keyword-only (`env`, `log_level`, `json_logs`, `force`,
+  `get_trace_id_fn`, `get_request_fn`, `get_context_fn`) and reads no ContextVar itself:
+  `trace_id` is empty unless `get_trace_id_fn` is passed. Trust the code.
 
 ## Version: one place
 
 `pyproject.toml` (`version =`). No `__version__`, no test pins it. The status lines in
-`README.md` and `llms.txt` name it as prose (`llms.txt` still says "not yet published";
-it is on PyPI).
+`README.md` and `llms.txt` name it as prose.
 
 ## Release
 
