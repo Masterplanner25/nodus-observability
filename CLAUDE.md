@@ -95,8 +95,8 @@ real ones (27 passed both ways on 2026-12-06).
    `python -m twine check dist/*`.
 4. `python -m twine upload dist/nodus_observability-X.Y.Z*` (account-scoped token in
    `~/.pypirc`). **Never write a token into any file in any repo.**
-5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds (none
-   exist yet; 0.1.0 was PyPI-only).
+5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds.
+   0.1.0 was PyPI-only (no tag or release); 0.2.0 (2026-12-06) is the first tagged one.
 6. `pip install nodus-observability==X.Y.Z` in a fresh venv to confirm. PyPI's JSON API
    and simple index lag for minutes after an upload; that is not a failed upload.
 7. If one of the three names above changed, run `C:\dev\nodus-sdk`'s suite against it.
