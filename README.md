@@ -99,9 +99,24 @@ with tracer.start_as_current_span("my-operation") as span:
 
 `init_otel` runs once per process; later calls do nothing. With the `[otel]`
 extra it installs a `TracerProvider`. Spans are exported only when
-`OTEL_EXPORTER_OTLP_ENDPOINT` is set, over OTLP gRPC with `insecure=True`;
-when the variable is unset, or the exporter cannot be set up, the provider
-has no exporter and a log line says so.
+`OTEL_EXPORTER_OTLP_ENDPOINT` is set, over OTLP gRPC; when the variable is
+unset, or the exporter cannot be set up, the provider has no exporter and a log
+line says so.
+
+**Transport security follows the OTLP exporter's standard settings:**
+
+| Endpoint | Transport |
+|---|---|
+| `https://collector:4317` | TLS |
+| `http://collector:4317` | Plaintext |
+| `collector:4317` (no scheme) | TLS, unless `OTEL_EXPORTER_OTLP_INSECURE=true` |
+
+`OTEL_EXPORTER_OTLP_CERTIFICATE` and the client-certificate variables apply to
+TLS. `init_otel(..., insecure=True)` or `insecure=False` overrides all of it.
+Through 0.1.0, `insecure=True` was always passed: a scheme-less endpoint was sent
+in plaintext, and these settings were ignored (#3). **A plaintext collector
+configured without a scheme now needs `http://` in the endpoint, or
+`OTEL_EXPORTER_OTLP_INSECURE=true`.**
 
 Without OpenTelemetry installed, `get_tracer` returns a no-op tracer. Its only
 method is `start_as_current_span`, and its span has only `set_status()` and

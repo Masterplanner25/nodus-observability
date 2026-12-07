@@ -49,7 +49,8 @@ real ones (27 passed both ways on 2026-12-06).
 **CI** (`.github/workflows/ci.yml`, since 2026-12-06) has two jobs:
 - **`test`**, the required status check on `main` (branches up to date, applied to
   admins). It runs pytest with `[dev]` only on Python 3.11, 3.12 and 3.13, the versions
-  the classifiers list, then with `[all,dev]` on 3.11. It builds the wheel and sdist and
+  the classifiers list, then with `[all,dev]` on 3.11, where any skip fails the step
+  (`tests/test_otel_transport.py` skips without OpenTelemetry, so it runs only there). It builds the wheel and sdist and
   runs `twine check`. It then installs the wheel twice and runs
   `.github/wheel_smoke.py`:
   - **bare**: `create_registry()` raises `ImportError` and the tracer is a no-op;
