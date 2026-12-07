@@ -7,6 +7,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] — 2026-12-06
+
 **A scheme-less OTLP endpoint now uses TLS** (#3). A plaintext collector configured
 as `collector:4317` needs `http://collector:4317` or
 `OTEL_EXPORTER_OTLP_INSECURE=true`; otherwise the TLS handshake fails and spans are
@@ -84,4 +88,5 @@ Initial release.
 No git tags or GitHub releases exist for this package; each version links to
 its PyPI release.
 
+[0.2.0]: https://github.com/Masterplanner25/nodus-observability/releases/tag/v0.2.0
 [0.1.0]: https://pypi.org/project/nodus-observability/0.1.0/

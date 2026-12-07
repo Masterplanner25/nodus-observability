@@ -2,7 +2,7 @@
 
 OpenTelemetry bootstrap, Prometheus registry, structured JSON logging, and async-safe trace ContextVars. No required dependencies: JSON logging, OTel and Prometheus are optional extras, and each part degrades when its extra is missing.
 
-> **Status:** v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-observability/).
+> **Status:** v0.2.0 — published on [PyPI](https://pypi.org/project/nodus-observability/).
 
 ## Install
 
