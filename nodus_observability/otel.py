@@ -42,12 +42,20 @@ class _NoopTracer:
         return _NoopSpan()
 
 
-def init_otel(service_name: str = "app") -> None:
+def init_otel(service_name: str = "app", *, insecure: bool | None = None) -> None:
     """Initialize OTEL TracerProvider. Safe to call multiple times (idempotent).
 
     Reads ``OTEL_EXPORTER_OTLP_ENDPOINT`` from the environment.  When the
     variable is not set, tracing is a no-op.  When the opentelemetry packages
     are not installed, tracing is silently disabled.
+
+    Transport security is the OTLP exporter's standard configuration: an
+    ``https://`` endpoint uses TLS, ``http://`` doesn't, and a scheme-less
+    endpoint (``collector:4317``) uses TLS unless
+    ``OTEL_EXPORTER_OTLP_INSECURE=true``. ``OTEL_EXPORTER_OTLP_CERTIFICATE``
+    and the client-certificate variables apply. *insecure* overrides all of
+    that when given. Through 0.1.0 ``insecure=True`` was always passed, so a
+    scheme-less endpoint was plaintext and those variables were ignored (#3).
     """
     global _initialized
     if _initialized:
@@ -67,7 +75,10 @@ def init_otel(service_name: str = "app") -> None:
                 OTLPSpanExporter,
             )
 
-            exporter = OTLPSpanExporter(endpoint=otlp_endpoint, insecure=True)
+            kwargs = {"endpoint": otlp_endpoint}
+            if insecure is not None:
+                kwargs["insecure"] = insecure
+            exporter = OTLPSpanExporter(**kwargs)
             provider.add_span_processor(BatchSpanProcessor(exporter))
             logger.info("[otel] OTLP exporter configured: %s", otlp_endpoint)
         except Exception as exc:

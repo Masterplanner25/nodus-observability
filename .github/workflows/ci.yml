@@ -37,11 +37,17 @@ jobs:
           done
 
       # [all,dev]: the same suite with OpenTelemetry, prometheus-client and
-      # python-json-logger installed, the paths the dependents use.
-      - name: Pytest with every extra (3.11)
+      # python-json-logger installed, the paths the dependents use. Tests that
+      # need OpenTelemetry skip without it (tests/test_otel_transport.py), so
+      # here any skip fails the step: it would mean they ran nowhere.
+      - name: Pytest with every extra (3.11), failing on any skip
         run: |
+          set -o pipefail  # pytest is piped into tee; without this a failing test passes the step
           python -m pip install --quiet -e ".[all,dev]"
-          python -m pytest -q
+          python -m pytest -q -rs | tee /tmp/pytest-all.txt
+          if grep -qi "skipped" /tmp/pytest-all.txt; then
+            echo "::error::tests were skipped with every extra installed"; exit 1
+          fi
 
       # The release uploads these files as built, so check here that they
       # build and that PyPI will accept the metadata.

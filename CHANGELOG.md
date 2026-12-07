@@ -7,6 +7,20 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**A scheme-less OTLP endpoint now uses TLS** (#3). A plaintext collector configured
+as `collector:4317` needs `http://collector:4317` or
+`OTEL_EXPORTER_OTLP_INSECURE=true`; otherwise the TLS handshake fails and spans are
+not exported. Under the README's Compatibility rules, this makes the next release a
+minor (0.2.0).
+
+### Fixed
+
+- **#3: `init_otel` always passed `insecure=True` to the OTLP exporter.** That
+  overrode the exporter's own choice. A scheme-less endpoint, the usual gRPC form, was
+  sent in plaintext, and `OTEL_EXPORTER_OTLP_INSECURE=false` and the certificate
+  variables were ignored, although spans can carry request attributes. Now only the
+  endpoint is passed, and the exporter's standard configuration decides.
+
 ### Added
 
 - **`py.typed`.** The package already had type hints, but without this marker mypy
@@ -14,6 +28,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **PyPI metadata.** Adds Python 3.13 (CI runs 3.11–3.13), `Typing :: Typed` and topic
   classifiers, and Changelog and Issues links. `license` is now the SPDX expression
   `"MIT"` rather than the deprecated `{ text = ... }` table.
+- **`init_otel(service_name, *, insecure=None)`.** `insecure=True` or `False` overrides
+  the exporter's transport settings (#3). `service_name` stays the first positional
+  parameter.
 - **README: "Compatibility".** Lists what nodus-sdk and nodus-observability-framework
   rely on (the three root names and their keywords, the fallbacks without an extra,
   the JSON log fields) and which changes break them.
