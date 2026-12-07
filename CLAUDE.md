@@ -37,11 +37,34 @@ cd C:\dev\nodus-observability
 ```
 
 Test files cover `context`, `logging` and `otel`. **There is no test for
-`metrics.py`** (`create_registry`, the `Counter`/`Gauge`/`Histogram` re-exports), so a
-change there is unchecked by this suite.
+`metrics.py`** in `tests/`; CI's wheel smoke test is the only check of
+`create_registry` (it raises without `[metrics]`, and a counter is exported with it).
 
-**There is no CI in this repo.** A local run is the only check. `ruff check .` is not
-clean today and there is no ruff config here, so it is not a gate.
+The language repo's `.venv` has **neither OpenTelemetry nor `python-json-logger`**, so a
+local run there only exercises the fallback paths. A venv with `.[all,dev]` exercises the
+real ones (27 passed both ways on 2026-12-06).
+
+`ruff check .` is not clean today and there is no ruff config here, so it is not a gate.
+
+**CI** (`.github/workflows/ci.yml`, since 2026-12-06) has two jobs:
+- **`test`**, the required status check on `main` (branches up to date, applied to
+  admins). It runs pytest with `[dev]` only on Python 3.11, 3.12 and 3.13, the versions
+  the classifiers list, then with `[all,dev]` on 3.11. It builds the wheel and sdist and
+  runs `twine check`. It then installs the wheel twice and runs
+  `.github/wheel_smoke.py`:
+  - **bare**: `create_registry()` raises `ImportError` and the tracer is a no-op;
+  - **with `[all]`**: a JSON log line carries the trace ID, and a counter in a
+    dedicated registry is exported.
+
+  Both check that nothing is required at runtime, that `py.typed` and `LICENSE` ship,
+  and the signatures of the three names below. If the job is renamed, the protection
+  rule has to change with it.
+- **`dependents`**, not required. It runs nodus-sdk's
+  `test_bridges_observability.py` and `test_optional_bridges_attach_something.py`; a
+  skip naming observability fails the step. It also runs nodus-observability-framework's
+  whole suite with `[all,dev]`. Each runs in its own venv with this checkout installed
+  over the PyPI release. Locally: 14 passed and 18 skipped (other packages) for
+  nodus-sdk, 57 passed for the framework.
 
 ## Gotchas
 

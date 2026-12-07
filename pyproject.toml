@@ -7,16 +7,24 @@ name = "nodus-observability"
 version = "0.1.0"
 description = "OTel tracing, Prometheus metrics, structured JSON logging, and trace ContextVars"
 authors = [{ name = "Shawn Knight" }]
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 keywords = ["observability", "opentelemetry", "prometheus", "logging", "tracing", "nodus"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Logging",
+  "Topic :: System :: Monitoring",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
 ]
 dependencies = []
 
@@ -32,10 +40,15 @@ dev      = ["pytest>=8.0", "python-json-logger>=2.0.0"]
 [project.urls]
 Homepage = "https://github.com/Masterplanner25/nodus-observability"
 Repository = "https://github.com/Masterplanner25/nodus-observability"
+Changelog = "https://github.com/Masterplanner25/nodus-observability/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Masterplanner25/nodus-observability/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["nodus_observability*"]
+
+[tool.setuptools.package-data]
+nodus_observability = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
