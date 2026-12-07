@@ -133,6 +133,38 @@ requests_total.labels(method="GET", status="200").inc()
 `Counter`, `Gauge` and `Histogram` are `prometheus_client`'s own classes,
 re-exported.
 
+## Compatibility
+
+Two packages call this one, and they rely on:
+- **Three names from the package root:** `configure_logging`, `init_otel` and
+  `create_registry`.
+  - nodus-sdk's `ObservabilityBridge` loads all three and calls
+    `init_otel(service_name)` positionally.
+  - nodus-observability-framework calls
+    `configure_logging(env=..., log_level=..., get_trace_id_fn=...)`. It catches
+    any exception from these calls and logs it at debug level, so a rename there
+    switches a feature off without an error.
+- **The behaviour without an extra**, in the table under Install. nodus-sdk checks
+  for the packages itself and relies on `create_registry()` raising.
+- **The JSON log fields** (`timestamp`, `level`, `logger`, `message`, `trace_id`,
+  `user_id`, `env`), which log pipelines parse.
+
+CI's `dependents` job runs both packages' tests against every change here.
+
+**What counts as breaking:**
+
+| Change | Effect on existing code | Kind |
+|---|---|---|
+| One of the three names removed or renamed, a keyword renamed, or `init_otel`'s first parameter changed | nodus-sdk fails; the framework silently loses the feature | Breaking |
+| Another export removed or renamed | Callers' imports fail | Breaking |
+| A fallback in the Install table changes (e.g. `create_registry()` stops raising) | Callers' checks stop working | Breaking (behaviour) |
+| A JSON log field renamed or removed | Log queries and dashboards break | Breaking (behaviour) |
+| A new optional keyword, function or log field | None | Compatible |
+
+Before 1.0, a compatible change takes a patch release and a breaking change a
+minor release (0.x → 0.x+1). A breaking change's CHANGELOG entry opens by saying
+what breaks.
+
 ## Extracted from
 
 `AINDY/platform_layer/trace_context.py`, `otel.py`, `metrics.py`, and `log_config.py` in the A.I.N.D.Y. runtime.
